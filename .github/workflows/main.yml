@@ -11,7 +11,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Unzip project if only the zip was uploaded
-        run: | if [ ! -f pubspec.yaml ]; then unzip -o k-downloader.zip cp -a k-downloader/. . rm -rf k-downloader fi 
+        run: "if [ ! -f pubspec.yaml ]; then unzip -o k-downloader.zip && cp -a k-downloader/. . && rm -rf k-downloader; fi"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,12 +24,16 @@ jobs:
           cache: true
 
       - name: Create Android project
-        run: | flutter create --platforms=android --org com.kdownloader --project-name k_downloader . rm -f test/widget_test.dart python3 tool_setup_android.py 
-      - run: flutter pub get
+        run: "flutter create --platforms=android --org com.kdownloader --project-name k_downloader . && rm -f test/widget_test.dart && python3 tool_setup_android.py"
 
-      - run: flutter test
+      - name: Get packages
+        run: flutter pub get
 
-      - run: flutter build apk --release --dart-define=SERVER_URL=${{ vars.SERVER_URL }}
+      - name: Run tests
+        run: flutter test
+
+      - name: Build APK
+        run: "flutter build apk --release --dart-define=SERVER_URL=${{ vars.SERVER_URL }}"
 
       - uses: actions/upload-artifact@v4
         with:
